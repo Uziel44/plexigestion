@@ -34,3 +34,35 @@ Construir empresas **más ordenadas, medibles y eficientes**, donde la informaci
 ---
 
 **Gestión + Digitalización + Datos + Mejora Continua**
+
+---
+
+## Cómo está armado el sitio
+
+Landing estática (`index.html`, `styles.css`, `js/`, `assets/`), sin build, más un backend chico (`server/`) para el panel.
+
+```
+admin.html/.js/.css  panel (/admin.html): métricas de 30 días y videos del carrusel
+metricas.js          manda eventos anónimos (visita, clic a WhatsApp, clic a una nota) a /api/metrics
+server/              Node/Express: login, métricas y videos (/api/*). Pruebas: cd server && npm install && npm test
+Dockerfile           imagen del backend (la web estática no va en la imagen)
+```
+
+## Publicación
+
+Publicado en `https://gestion.plexi.com.ar/`, en el droplet, detrás de Caddy. Caddy sirve la web desde el clon
+`/home/deploy/plexigestion` y solo le manda `/api/*` al contenedor `plexigestion` (puerto 3007), definido en el
+repo plexipedidos.
+
+- Cada cambio: `python deploy_plexigestion_nyc1.py "mensaje"` (carpeta `12 pyth commitero`).
+- Primera vez del panel: `python setup_plexigestion_backend_nyc1.py` (pide la contraseña; `--cambiar-clave` para cambiarla).
+- Usuario y hash de la contraseña viven en `/home/deploy/plexigestion.env` del droplet, nunca en el repo.
+
+## Videos del carrusel
+
+Desde el panel, solapa **Videos**: se pega el link de YouTube (Shorts, `youtu.be` o el normal). Máximo 30.
+
+- Mientras nadie guarde un cambio, o si el backend no responde, la web muestra los videos de `index.html`. Esa
+  lista es también la semilla del panel (`server/lib/seed-videos.json`): hay una prueba que exige que coincidan.
+- Desde el primer cambio, van los videos del panel y después las notas de prensa de `index.html`.
+- La lista y las métricas viven en el volumen `plexigestion_data` del droplet.

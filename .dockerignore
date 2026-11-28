@@ -1,0 +1,6 @@
+# La imagen solo lleva el backend (server/server.js, server/lib y las dependencias de producción).
+*
+!server/package.json
+!server/package-lock.json
+!server/server.js
+!server/lib

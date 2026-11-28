@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel — Plexi Gestión</title>
+<link rel="icon" type="image/png" href="assets/logo/logo-round.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><b>Plexi Gestión</b> <span>Panel</span></div>
+    <div class="top-actions">
+      <a class="link" href="/" target="_blank" rel="noopener">Ver la web</a>
+      <button class="btn ghost" id="logout" type="button" hidden>Salir</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ENTRAR -->
+  <section id="login" class="login-box">
+    <h1>Entrar</h1>
+    <form id="login-form" autocomplete="on">
+      <label for="login-user">Usuario</label>
+      <input id="login-user" name="usuario" type="text" autocomplete="username" autocapitalize="none" required>
+      <label for="login-pass">Contraseña</label>
+      <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+      <p class="msg" id="login-msg" role="alert"></p>
+      <button class="btn" id="login-send" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- PESTAÑAS -->
+  <nav id="tabs" class="tabs" aria-label="Secciones del panel" hidden>
+    <button class="tab" id="tab-metricas" type="button" aria-pressed="true">Métricas</button>
+    <button class="tab" id="tab-videos" type="button" aria-pressed="false">Videos</button>
+  </nav>
+
+  <!-- MÉTRICAS -->
+  <section id="panel-metricas" hidden>
+    <div class="bar">
+      <h2>Métricas <span class="muted small">últimos 30 días</span></h2>
+      <button class="btn ghost" id="metricas-refresh" type="button">Actualizar</button>
+    </div>
+    <p class="muted" id="metricas-loading" hidden>Cargando…</p>
+    <p class="msg" id="metricas-msg" role="alert"></p>
+    <div id="metricas-cuerpo"></div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section id="panel-videos" hidden>
+    <div class="bar">
+      <h2>Videos del carrusel</h2>
+      <button class="btn" id="video-nuevo" type="button">+ Nuevo video</button>
+    </div>
+    <p class="muted small">Son los videos de “Un ejemplo vale mas que mil palabras”. Se muestran en este orden, de izquierda a derecha, y después van las notas de prensa. Para cambiar uno de lugar usá las flechas ↑ ↓. Si los eliminás todos, quedan solo las notas. Los cambios se ven en la web al recargarla.</p>
+    <p class="msg info" id="videos-aviso" hidden>Todavía no cambiaste nada: acá ves los videos que trae la web, que hoy aparecen intercalados con las notas. Cuando guardes tu primer cambio, la web pasa a mostrar esta lista y las notas quedan después.</p>
+    <p class="muted" id="videos-loading" hidden>Cargando…</p>
+    <p class="msg" id="videos-msg" role="alert"></p>
+    <p class="sr" id="videos-status" role="status" aria-live="polite"></p>
+    <ol class="card-list" id="videos-lista"></ol>
+  </section>
+
+</main>
+
+<!-- EDITOR DE VIDEO -->
+<dialog id="video-editor" class="dlg" aria-labelledby="video-editor-titulo">
+  <form id="video-form" method="dialog" novalidate>
+    <h2 id="video-editor-titulo">Video</h2>
+
+    <label for="v-link">Link de YouTube <span class="muted small">(Shorts, youtu.be o el link normal)</span></label>
+    <input id="v-link" type="text" inputmode="url" maxlength="300" placeholder="https://youtube.com/shorts/…" autocapitalize="none" spellcheck="false" required>
+
+    <label for="v-titulo">Título <span class="muted small">(opcional; lo leen los buscadores y lectores de pantalla)</span></label>
+    <input id="v-titulo" type="text" maxlength="100" placeholder="Si lo dejás vacío se usa el de YouTube">
+
+    <p class="msg" id="video-msg" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" id="video-cancelar" type="button">Cancelar</button>
+      <button class="btn" id="video-guardar" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- CONFIRMAR BORRADO -->
+<dialog id="confirm" class="dlg small-dlg" aria-labelledby="confirm-msg">
+  <p id="confirm-msg"></p>
+  <div class="dlg-actions">
+    <button class="btn ghost" id="confirm-no" type="button">Cancelar</button>
+    <button class="btn danger" id="confirm-si" type="button">Eliminar</button>
+  </div>
+</dialog>
+
+<script src="admin.js" defer></script>
+</body>
+</html>
