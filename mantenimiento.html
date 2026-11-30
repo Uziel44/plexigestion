@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El camino del mantenimiento preventivo</title>
+<meta name="description" content="Plexi Gestión: cómo creamos un dashboard de mantenimiento para tomar decisiones basadas en datos.">
+<link rel="icon" type="image/png" href="assets/logo/logo-round.png">
+<meta name="theme-color" content="#0042a2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mantenimiento.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="logo">
+    <img src="assets/logo/logo-dark.png" alt="" width="28" height="28" class="logo-icon">
+    Plexi
+  </a>
+  <a class="btn btn-primary btn-header" href="dashboard.html">Ver el dashboard</a>
+</header>
+
+<main>
+
+  <div class="showcase">
+  <div class="hero wrap">
+    <h1 class="hero-title">El camino del <em class="accent-serif">mantenimiento preventivo</em></h1>
+    <p class="hero-subtitle">Así creamos un dashboard de mantenimiento para tomar decisiones basadas en datos. Empezamos con una conversación sobre tu área y avanzamos en tres etapas: ordenar el registro, medir y dar seguimiento.</p>
+
+    <nav aria-label="Hoja de ruta">
+      <ol class="route">
+        <li><a href="#conversacion"><span class="node start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span><strong>Primera conversación</strong><span class="hint">Conocer cómo trabaja tu área</span></a></li>
+        <li><a href="#registro"><span class="node" aria-hidden="true">1</span><strong>Registro documental y diseño</strong><span class="hint">Ordenar datos y elegir indicadores</span></a></li>
+        <li><a href="#medicion"><span class="node" aria-hidden="true">2</span><strong>Medición de datos con KPIs</strong><span class="hint">Convertir el trabajo en números</span></a></li>
+        <li><a href="#dashboard"><span class="node" aria-hidden="true">3</span><strong>Dashboard y seguimiento</strong><span class="hint">Cuidar los datos y revisar reportes</span></a></li>
+        <li><a href="#decisiones"><span class="node goal" aria-hidden="true"></span><strong>Decisiones basadas en datos</strong><span class="hint">El objetivo del camino</span></a></li>
+      </ol>
+    </nav>
+  </div>
+  </div>
+
+  <figure class="preview wrap">
+    <a class="shot" href="dashboard.html">
+      <img src="dashboard-preview.jpg" width="1536" height="742" alt="Abrir el dashboard. Muestra del panel de mantenimiento con indicadores, gráficos, costos por área y órdenes del día">
+    </a>
+    <figcaption>Así se ve el dashboard, con datos de demostración. <a href="dashboard.html">Abrir el dashboard</a></figcaption>
+  </figure>
+
+  <section class="about" aria-labelledby="quienes">
+    <div class="wrap">
+    <h2 id="quienes">Quiénes somos</h2>
+    <p>Soy Uziel Orozco, de Plexi Gestión. Ayudamos a pymes a mejorar la gestión de cada área con herramientas de ingeniería en calidad, para tomar mejores decisiones basadas en datos y avanzar en la mejora continua.</p>
+    <p>Este dashboard es una de las herramientas que integramos para que cada gerente pueda cumplir sus objetivos anuales.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="path">
+
+      <section class="stage" id="conversacion">
+        <span class="node start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span>
+        <h2>Primera conversación</h2>
+        <p>Antes de diseñar nada, necesitamos entender cómo trabaja hoy tu área de mantenimiento y qué pasos faltan para llegar al dashboard.</p>
+
+        <h3>De qué hablamos</h3>
+        <ul>
+          <li>Qué activos tienes y cuáles detienen la operación cuando fallan.</li>
+          <li>Cómo se pide, se hace y se anota cada trabajo.</li>
+          <li>Qué datos existen y dónde están: en papel, en planillas o en la memoria de los técnicos.</li>
+          <li>Qué objetivos tiene el área este año.</li>
+          <li>Quién va a leer los reportes y con qué frecuencia.</li>
+        </ul>
+
+        <h3>Dónde está hoy tu área</h3>
+        <p>Ubicamos tu punto de partida: cuánto reacciona el área a las fallas y cuánto se anticipa a ellas.</p>
+        <table class="table">
+          <thead><tr><th scope="col">Qué cambia</th><th scope="col">Área reactiva</th><th scope="col">Área profesionalizada</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Origen del trabajo</th><td data-label="Reactiva">La falla</td><td data-label="Profesionalizada">El plan preventivo</td></tr>
+            <tr><th scope="row">Historial</th><td data-label="Reactiva">La memoria de cada técnico</td><td data-label="Profesionalizada">Las órdenes de trabajo</td></tr>
+            <tr><th scope="row">Prioridades</th><td data-label="Reactiva">La urgencia del momento</td><td data-label="Profesionalizada">La criticidad de cada activo</td></tr>
+            <tr><th scope="row">Presupuesto</th><td data-label="Reactiva">Se explica después de gastar</td><td data-label="Profesionalizada">Se sigue mes a mes por área</td></tr>
+            <tr><th scope="row">Decisiones</th><td data-label="Reactiva">Por intuición</td><td data-label="Profesionalizada">Basadas en datos</td></tr>
+          </tbody>
+        </table>
+
+        <p class="gate"><b>Resultado:</b> un diagnóstico de tu área y la lista de pasos para crear el dashboard.</p>
+      </section>
+
+      <section class="stage" id="registro">
+        <span class="node" aria-hidden="true">1</span>
+        <h2>Registro documental y diseño del dashboard</h2>
+        <p>Ordenamos la información del área y definimos qué debe mostrar el dashboard para cumplir los objetivos del año.</p>
+
+        <h3>Registro documental</h3>
+        <ul>
+          <li>Hacemos la lista de activos y le damos un código a cada uno.</li>
+          <li>Definimos cuáles son críticos para la operación.</li>
+          <li>Armamos el plan preventivo, con la frecuencia de cada tarea.</li>
+          <li>Dejamos una sola orden de trabajo para todo, también para las urgencias.</li>
+        </ul>
+
+        <p style="margin-top:16px">Para ver cómo se conecta todo, sigamos una orden de ejemplo, la misma que aparece en el dashboard.</p>
+        <div class="sheet">
+          <div class="sheet-h"><b>OT004976<br>Cambio de rodamiento</b><span class="pill bad">Urgente</span></div>
+          <dl>
+            <div><dt>Activo</dt><dd>Compresor C-02</dd></div>
+            <div><dt>Tipo</dt><dd>Correctivo</dd></div>
+            <div><dt>Técnico</dt><dd>Marcos Gómez</dd></div>
+            <div><dt>Equipo detenido desde</dt><dd>07:35</dd></div>
+            <div><dt>Hora programada</dt><dd>08:00</dd></div>
+            <div><dt>Fin de la reparación</dt><dd class="blank">Se completa al cerrar</dd></div>
+            <div><dt>Causa de la falla</dt><dd class="blank">Se completa al cerrar</dd></div>
+            <div><dt>Repuestos y costo</dt><dd class="blank">Se completa al cerrar</dd></div>
+          </dl>
+        </div>
+
+        <h3>Indicadores según los objetivos anuales</h3>
+        <p>Un indicador entra al dashboard solo si ayuda a medir un objetivo del año. Por ejemplo:</p>
+        <table class="table">
+          <thead><tr><th scope="col">Objetivo anual</th><th scope="col">Indicadores que lo miden</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Menos paros en los activos críticos</th><td data-label="Indicadores">Disponibilidad y MTBF</td></tr>
+            <tr><th scope="row">Reparar más rápido</th><td data-label="Indicadores">MTTR</td></tr>
+            <tr><th scope="row">Planificar en lugar de reaccionar</th><td data-label="Indicadores">Trabajo planeado, cumplimiento del preventivo y del cronograma, y backlog</td></tr>
+            <tr><th scope="row">Cuidar el presupuesto</th><td data-label="Indicadores">Desvío de costo por área</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Diseño del dashboard</h3>
+        <p>Antes de construirlo, acordamos contigo qué se verá en pantalla:</p>
+        <ul>
+          <li>Cada indicador con su meta y su semáforo.</li>
+          <li>La evolución mes a mes.</li>
+          <li>El trabajo planeado frente al correctivo.</li>
+          <li>El costo de cada área frente a su presupuesto.</li>
+          <li>Las órdenes del día, las alertas y los activos críticos.</li>
+        </ul>
+
+        <p class="gate"><b>Pasamos a la etapa 2</b> cuando todo trabajo se registra en la misma orden, los indicadores responden a los objetivos del año y apruebas el diseño.</p>
+      </section>
+
+      <section class="stage" id="medicion">
+        <span class="node" aria-hidden="true">2</span>
+        <h2>Medición de datos con KPIs</h2>
+        <p>Con el registro en marcha, aplicamos los KPIs, o indicadores clave de desempeño, y medimos los procesos que alimentan el dashboard.</p>
+
+        <h3>Qué se registra en cada paso del trabajo</h3>
+        <table class="table">
+          <thead><tr><th scope="col">Paso</th><th scope="col">Datos que quedan en la orden</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Solicitud</th><td data-label="Datos">Qué falló, en qué activo y a qué hora</td></tr>
+            <tr><th scope="row">Planificación</th><td data-label="Datos">Tipo, prioridad, técnico, fecha y horas estimadas</td></tr>
+            <tr><th scope="row">Ejecución</th><td data-label="Datos">Inicio y fin del paro y de la reparación</td></tr>
+            <tr><th scope="row">Cierre</th><td data-label="Datos">Causa de la falla, repuestos y costo</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Cómo se calcula cada indicador</h3>
+        <p>Los indicadores se calculan con los datos de las órdenes. Si el registro es malo, la medición también.</p>
+        <table class="table">
+          <thead><tr><th scope="col">Indicador</th><th scope="col">Cómo se calcula</th><th scope="col">Meta</th><th scope="col">Qué hay que registrar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Disponibilidad de activos</th><td data-label="Cálculo">(Tiempo programado − paros) ÷ tiempo programado × 100</td><td class="goalval" data-label="Meta">≥ 98&nbsp;%</td><td data-label="Registrar">Inicio y fin de cada paro</td></tr>
+            <tr><th scope="row">Cumplimiento del preventivo</th><td data-label="Cálculo">Preventivos hechos a tiempo ÷ programados × 100</td><td class="goalval" data-label="Meta">≥ 90&nbsp;%</td><td data-label="Registrar">Tipo de orden, fecha programada y de cierre</td></tr>
+            <tr><th scope="row">Cumplimiento del cronograma</th><td data-label="Cálculo">Órdenes ejecutadas en fecha ÷ planificadas × 100</td><td class="goalval" data-label="Meta">≥ 85&nbsp;%</td><td data-label="Registrar">Fecha planificada y de ejecución</td></tr>
+            <tr><th scope="row">Trabajo planeado</th><td data-label="Cálculo">Órdenes planeadas ÷ totales × 100</td><td class="goalval" data-label="Meta">≥ 80&nbsp;%</td><td data-label="Registrar">Si la orden es planeada o correctiva</td></tr>
+            <tr><th scope="row">Backlog</th><td data-label="Cálculo">Horas de órdenes abiertas ÷ horas semanales disponibles</td><td class="goalval" data-label="Meta">2 a 4 semanas</td><td data-label="Registrar">Horas estimadas por orden y horas del equipo</td></tr>
+            <tr><th scope="row">MTBF, tiempo entre fallas</th><td data-label="Cálculo">Horas de operación ÷ número de fallas</td><td class="goalval" data-label="Meta">≥ 400&nbsp;h</td><td data-label="Registrar">Horas de operación y cada falla</td></tr>
+            <tr><th scope="row">MTTR, tiempo de reparación</th><td data-label="Cálculo">Horas de reparación ÷ número de reparaciones</td><td class="goalval" data-label="Meta">≤ 4&nbsp;h</td><td data-label="Registrar">Inicio y fin de cada reparación</td></tr>
+            <tr><th scope="row">Desvío de costo</th><td data-label="Cálculo">(Costo real ÷ presupuesto − 1) × 100</td><td class="goalval" data-label="Meta">≤ +5&nbsp;%</td><td data-label="Registrar">Costo por orden y presupuesto por área</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Qué aporta la OT004976</h3>
+        <p>Esta sola orden mueve cinco indicadores: cuenta como falla para el MTBF, suma horas al MTTR, su paro baja la disponibilidad, al ser correctiva reduce el trabajo planeado y su costo pesa en el presupuesto de compresores.</p>
+        <p class="caption">Algunos indicadores avisan antes del problema, como el cumplimiento del preventivo. Otros muestran el resultado, como la disponibilidad.</p>
+
+        <p class="gate"><b>Pasamos a la etapa 3</b> cuando los indicadores se calculan igual todos los meses, cada uno tiene meta y responsable, y hay un valor inicial con el que comparar.</p>
+      </section>
+
+      <section class="stage" id="dashboard">
+        <span class="node" aria-hidden="true">3</span>
+        <h2>Creación del dashboard y seguimiento</h2>
+        <p>Reunimos los indicadores en una pantalla, con su meta, su semáforo y su tendencia. El gerente ya no revisa orden por orden: ve dónde está el desvío y entra a ese detalle.</p>
+
+        <div class="tiles">
+          <div class="tile warn"><div class="name">Disponibilidad de activos</div><div class="val">96,8&nbsp;%</div><div class="state">Atención</div></div>
+          <div class="tile warn"><div class="name">MTTR</div><div class="val">4,2&nbsp;h</div><div class="state">Atención</div></div>
+          <div class="tile warn"><div class="name">Trabajo planeado</div><div class="val">74&nbsp;%</div><div class="state">Atención</div></div>
+          <div class="tile bad"><div class="name">Costo de compresores vs presupuesto</div><div class="val">+14,8&nbsp;%</div><div class="state">Crítico</div></div>
+        </div>
+        <p class="caption">Valores hipotéticos del año 2026.</p>
+        <a class="btn btn-primary" href="dashboard.html">Abrir el dashboard completo</a>
+
+        <h3>Calidad de los datos</h3>
+        <p>Con datos incompletos, las decisiones salen mal. Por eso revisamos periódicamente:</p>
+        <ul>
+          <li>Órdenes cerradas sin horas, causa o costo.</li>
+          <li>Órdenes vencidas o sin técnico asignado.</li>
+          <li>Órdenes preventivas y correctivas mal clasificadas.</li>
+          <li>Fechas imposibles, como un cierre anterior al inicio.</li>
+          <li>Trabajos hechos en activos sin código.</li>
+        </ul>
+
+        <h3>Seguimiento de reportes</h3>
+        <table class="table">
+          <thead><tr><th scope="col">Frecuencia</th><th scope="col">Qué se revisa</th><th scope="col">Qué se decide</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Cada día</th><td data-label="Se revisa">Órdenes del día, alertas y activos detenidos</td><td data-label="Se decide">A quién asignar y qué va primero</td></tr>
+            <tr><th scope="row">Cada semana</th><td data-label="Se revisa">Cronograma, backlog y calidad de los datos</td><td data-label="Se decide">Cómo planificar la semana siguiente</td></tr>
+            <tr><th scope="row">Cada mes</th><td data-label="Se revisa">Disponibilidad, MTBF, MTTR y costos</td><td data-label="Se decide">Ajustes al plan preventivo, repuestos y gasto</td></tr>
+            <tr><th scope="row">Cada año</th><td data-label="Se revisa">Cumplimiento de los objetivos</td><td data-label="Se decide">Metas e indicadores del año siguiente</td></tr>
+          </tbody>
+        </table>
+
+        <p class="gate"><b>La etapa funciona</b> cuando cada reporte se revisa a tiempo y cada desvío termina en una acción con responsable y plazo.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="goalbox" id="decisiones">
+    <div class="wrap">
+      <h2><span class="node goal" aria-hidden="true"></span>Mejores decisiones basadas en datos</h2>
+      <p>Aquí está el objetivo del camino. El registro, los indicadores y el dashboard valen la pena cuando un número cambia lo que haces.</p>
+
+      <table class="table">
+        <thead><tr><th scope="col">Si el dashboard muestra</th><th scope="col">La decisión a evaluar</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Preventivo en meta, pero cronograma bajo 85&nbsp;%</th><td data-label="Decisión">Revisar cómo se planifica la semana</td></tr>
+          <tr><th scope="row">Trabajo planeado bajo 80&nbsp;% y backlog de más de 3 semanas</th><td data-label="Decisión">Revisar el personal disponible y las prioridades</td></tr>
+          <tr><th scope="row">MTTR sobre 4 horas</th><td data-label="Decisión">Revisar el stock de repuestos, la capacitación y los datos de diagnóstico</td></tr>
+          <tr><th scope="row">Backlog de más de 6 semanas</th><td data-label="Decisión">Sumar capacidad o reprogramar el trabajo no crítico</td></tr>
+          <tr><th scope="row">Un área gasta más de 10&nbsp;% sobre su presupuesto</th><td data-label="Decisión">Revisar sus activos: ajustar el plan o evaluar el reemplazo</td></tr>
+        </tbody>
+      </table>
+
+      <div class="case">
+        <p>Cada decisión genera trabajo nuevo, que vuelve a registrarse. Así, los datos mejoran con cada vuelta. <a href="#registro">Volver a la etapa 1</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Plexi Gestión. Las órdenes, los nombres y las cifras de este sitio son datos de demostración.</p>
+  <a class="btn btn-primary" href="dashboard.html">Ver el dashboard</a>
+</footer>
+
+</body>
+</html>

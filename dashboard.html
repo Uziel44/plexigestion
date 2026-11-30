@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de Mantenimiento</title>
+<link rel="icon" type="image/png" href="assets/logo/logo-round.png">
+<meta name="theme-color" content="#0042a2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="logo">
+    <img src="assets/logo/logo-dark.png" alt="" width="28" height="28" class="logo-icon">
+    Plexi
+  </a>
+  <a class="btn btn-primary btn-header" href="mantenimiento.html">Ver la hoja de ruta</a>
+</header>
+
+<div class="showcase dash-hero">
+  <div class="title">
+    <p class="hero-eyebrow" id="fecha">Planta Central · Ejemplo hipotético</p>
+    <h1>Panel de <em class="accent-serif">Mantenimiento</em></h1>
+  </div>
+  <div class="insight" id="insight" aria-live="polite"></div>
+  <div class="controls">
+    <label for="gestion">Año:</label>
+    <select id="gestion">
+      <option value="2026">2026</option>
+      <option value="2025">2025</option>
+    </select>
+  </div>
+</div>
+
+<main>
+<section class="kpis" id="kpis" aria-label="Indicadores clave"></section>
+
+<div class="board">
+  <div class="row row-b">
+    <article class="card">
+      <div class="card-h"><h2>Disponibilidad y MTTR por mes</h2><span id="trendSub"></span></div>
+      <div class="legend">
+        <span><i class="line" style="background:var(--serie-1)"></i>Disponibilidad (%)</span>
+        <span><i style="background:var(--serie-2)"></i>MTTR (horas)</span>
+        <span><i class="line" style="background:repeating-linear-gradient(90deg,var(--bad) 0 4px,transparent 4px 7px)"></i>Meta disponibilidad</span>
+      </div>
+      <div class="card-b" id="trend"><div class="tip" id="tip"></div></div>
+    </article>
+
+    <article class="card">
+      <div class="card-h"><h2>Trabajo planeado vs correctivo</h2><span>Meta 80 / 20</span></div>
+      <div class="card-b"><div class="donut-wrap" id="donut"></div></div>
+    </article>
+
+    <article class="card">
+      <div class="card-h"><h2>Costo por área vs presupuesto</h2><span>Acumulado, en millones de $</span></div>
+      <div class="card-b scroll"><div class="cost" id="cost"></div></div>
+    </article>
+  </div>
+
+  <div class="row row-c">
+    <article class="card">
+      <div class="card-h"><h2>Órdenes de trabajo para hoy</h2><span id="otCount"></span></div>
+      <div class="card-b scroll" style="padding-top:4px">
+        <table>
+          <thead><tr><th>Código</th><th>Trabajo / Activo</th><th>Prioridad</th><th>Técnico</th><th>Hora</th></tr></thead>
+          <tbody id="ot"></tbody>
+        </table>
+      </div>
+      <div class="foot" id="otFoot"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-h"><h2>Alertas y actividad</h2><span>Últimas horas</span></div>
+      <div class="card-b scroll"><ul class="feed" id="feed"></ul></div>
+    </article>
+
+    <article class="card">
+      <div class="card-h"><h2>Activos críticos</h2><span id="assetSub"></span></div>
+      <div class="card-b scroll" id="assets"></div>
+    </article>
+  </div>
+</div>
+</main>
+
+<script>
+/* =====================================================================
+   DATOS DE EJEMPLO  (reemplazar por datos reales / una API)
+   ===================================================================== */
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+/* Definición de cada indicador: etiqueta, unidad, meta, regla de semáforo y fórmula (tooltip) */
+const KPI_DEF = [
+  { id:'disp',   label:'Disponibilidad de activos',      unit:'%',  dec:1, better:'up',   dUnit:'pts', meta:'Meta ≥ 98 %',
+    st:v => v>=98 ? 'ok' : v>=95 ? 'warn' : 'bad',
+    def:'Disponibilidad = (tiempo programado − paros) ÷ tiempo programado × 100. Indicador rezagado.' },
+  { id:'pm',     label:'Cumplimiento del preventivo',    unit:'%',  dec:0, better:'up',   dUnit:'pts', meta:'Meta ≥ 90 %',
+    st:v => v>=90 ? 'ok' : v>=80 ? 'warn' : 'bad',
+    def:'Cumplimiento PM = preventivos hechos a tiempo ÷ preventivos programados × 100. Indicador adelantado.' },
+  { id:'cron',   label:'Cumplimiento del cronograma',    unit:'%',  dec:0, better:'up',   dUnit:'pts', meta:'Meta ≥ 85 %',
+    st:v => v>=85 ? 'ok' : v>=75 ? 'warn' : 'bad',
+    def:'Órdenes ejecutadas en la fecha planificada ÷ órdenes planificadas × 100.' },
+  { id:'plan',   label:'Trabajo planeado',               unit:'%',  dec:0, better:'up',   dUnit:'pts', meta:'Meta ≥ 80 %',
+    st:v => v>=80 ? 'ok' : v>=65 ? 'warn' : 'bad',
+    def:'Órdenes planeadas ÷ órdenes totales × 100. La meta usual es 80 % planeado / 20 % correctivo.' },
+  { id:'backlog',label:'Backlog de órdenes',             unit:'sem',dec:1, better:'down', dUnit:'sem', meta:'Sano 2–4 sem',
+    st:v => v<=4 ? 'ok' : v<=6 ? 'warn' : 'bad',
+    def:'Backlog = horas de órdenes abiertas ÷ horas semanales disponibles del equipo. Sano: 2 a 4 semanas; más de 6 es alerta.' },
+  { id:'mtbf',   label:'MTBF (tiempo entre fallas)',     unit:'h',  dec:0, better:'up',   dUnit:'h',   meta:'Meta ≥ 400 h',
+    st:v => v>=400 ? 'ok' : v>=300 ? 'warn' : 'bad',
+    def:'MTBF = horas de operación ÷ número de fallas. Se lee mensual: el semanal es muy ruidoso.' },
+  { id:'mttr',   label:'MTTR (tiempo de reparación)',    unit:'h',  dec:1, better:'down', dUnit:'h',   meta:'Meta ≤ 4 h',
+    st:v => v<=4 ? 'ok' : v<=6 ? 'warn' : 'bad',
+    def:'MTTR = horas totales de reparación ÷ número de reparaciones. Si sube: falta de repuestos, de habilidades o de datos de diagnóstico.' },
+  { id:'costo',  label:'Desvío de costo vs presupuesto', unit:'%',  dec:1, better:'down', dUnit:'pts', meta:'Meta ≤ +5 %', signed:true,
+    st:v => v<=5 ? 'ok' : v<=10 ? 'warn' : 'bad',
+    def:'Desvío = (costo real ÷ presupuesto − 1) × 100. Se calcula con el costo acumulado por área.' },
+];
+
+const DATA = {
+  2026: {
+    // valor actual, valor del mes anterior y últimos 6 meses (para la mini-línea)
+    kpi: {
+      disp:   { prev:96.1, spark:[95.9,96.2,95.8,96.4,96.0,96.6,96.3,96.1,96.8].slice(-6), v:96.8 },
+      pm:     { prev:88,   spark:[84,86,85,89,88,91], v:91 },
+      cron:   { prev:83,   spark:[80,81,84,83,83,82], v:82 },
+      plan:   { prev:70,   spark:[66,67,68,69,70,74], v:74 },
+      backlog:{ prev:4.1,  spark:[5.2,4.9,4.6,4.4,4.1,3.6], v:3.6 },
+      mtbf:   { prev:398,  spark:[372,380,391,386,398,412], v:412 },
+      mttr:   { prev:4.6,  spark:[4.9,4.7,4.4,4.7,4.6,4.2], v:4.2 },
+      costo:  { prev:5.8,  spark:[7.1,6.5,6.2,6.0,5.8,null], v:null },   // v se calcula con los costos
+    },
+    tendencia: {
+      disp: [95.4,95.9,96.2,95.8,96.4,96.0,96.6,96.3,96.1,96.1,96.8,null],
+      mttr: [5.1,4.9,5.0,4.8,4.7,4.6,4.4,4.7,4.5,4.6,4.2,null],
+    },
+    mezcla: { preventivo:58, predictivo:16, correctivo:26 },
+    costos: [
+      { area:'Compresores',      real:4820000, ppto:4200000 },
+      { area:'Bombas',           real:3150000, ppto:3400000 },
+      { area:'Montacargas',      real:2780000, ppto:2600000 },
+      { area:'Climatización',    real:1940000, ppto:2200000 },
+      { area:'Línea de empaque', real:3890000, ppto:3600000 },
+    ],
+  },
+  2025: {
+    kpi: {
+      disp:   { prev:95.6, spark:[95.0,95.5,95.1,95.7,95.4,95.9].slice(-6), v:96.0 },
+      pm:     { prev:85,   spark:[80,82,83,84,85,85], v:86 },
+      cron:   { prev:79,   spark:[76,77,78,78,79,79], v:78 },
+      plan:   { prev:66,   spark:[62,63,64,65,66,66], v:68 },
+      backlog:{ prev:5.1,  spark:[6.2,5.9,5.6,5.4,5.1,5.1], v:4.8 },
+      mtbf:   { prev:358,  spark:[330,338,345,350,358,358], v:365 },
+      mttr:   { prev:5.1,  spark:[5.7,5.3,5.4,5.2,5.1,5.1], v:5.0 },
+      costo:  { prev:8.8,  spark:[10.1,9.6,9.2,9.0,8.8,null], v:null },
+    },
+    tendencia: {
+      disp: [94.1,94.6,94.9,95.2,95.0,95.5,95.1,95.7,95.4,95.9,95.6,96.0],
+      mttr: [6.2,6.0,5.8,5.9,5.6,5.5,5.7,5.3,5.4,5.2,5.1,5.0],
+    },
+    mezcla: { preventivo:50, predictivo:18, correctivo:32 },
+    costos: [
+      { area:'Compresores',      real:5100000, ppto:4400000 },
+      { area:'Bombas',           real:3600000, ppto:3500000 },
+      { area:'Montacargas',      real:3050000, ppto:2800000 },
+      { area:'Climatización',    real:2200000, ppto:2200000 },
+      { area:'Línea de empaque', real:4150000, ppto:3700000 },
+    ],
+  },
+};
+
+/* Órdenes del día, actividad y activos críticos (iguales para ambas gestiones) */
+const ORDENES = [
+  { cod:'OT004976', trab:'Cambio de rodamiento',        act:'Compresor C-02',   pri:'urg',   tec:'Marcos Gómez',   hora:'08:00', hecha:false },
+  { cod:'OT004941', trab:'Mantenimiento preventivo',    act:'Bomba B-14',       pri:'media', tec:'Luis Fernández',    hora:'08:30', hecha:true  },
+  { cod:'OT004977', trab:'Inspección de seguridad',     act:'Montacargas M-03', pri:'alta',  tec:null,             hora:'09:00', hecha:false },
+  { cod:'OT004969', trab:'Lubricación de cadena',       act:'Línea de empaque', pri:'media', tec:'Rosa Medina',   hora:'10:00', hecha:true  },
+  { cod:'OT004970', trab:'Revisión de filtros',         act:'Climatización A2', pri:'baja',  tec:null,             hora:'11:30', hecha:false },
+  { cod:'OT004971', trab:'Calibración de sensores',     act:'Caldera K-01',     pri:'alta',  tec:'Marcos Gómez',   hora:'14:00', hecha:false },
+  { cod:'OT004972', trab:'Cambio de aceite',            act:'Generador G-01',   pri:'media', tec:'Luis Fernández',    hora:'15:30', hecha:false },
+  { cod:'OT004973', trab:'Inspección diaria',           act:'Bomba B-07',       pri:'baja',  tec:null,             hora:'17:00', hecha:false },
+];
+const PRI_TXT = { urg:'Urgente', alta:'Alta', media:'Media', baja:'Baja' };
+
+const ACTIVIDAD = [
+  { sev:'bad',  ico:'!', txt:'Compresor C-02 detenido por falla de rodamiento. Se generó la OT004976.', t:'hace 25 min' },
+  { sev:'warn', ico:'▲', txt:'El cumplimiento del cronograma (82 %) está por debajo de la meta de 85 %.', t:'hace 1 h' },
+  { sev:'bad',  ico:'!', txt:'OT004969 vencida hace 2 días sin técnico asignado.', t:'hace 2 h' },
+  { sev:'warn', ico:'◆', txt:'Repuesto crítico sin stock: sello mecánico de la bomba B-14.', t:'hace 3 h' },
+  { sev:'ok',   ico:'✓', txt:'Preventivo mensual de bombas completado (12 de 12).', t:'ayer' },
+];
+
+const CRITICOS = [
+  { nom:'Compresor C-02',   est:'bad',  txt:'Con falla',  disp:62, sub:'Detenido desde las 07:35' },
+  { nom:'Caldera K-01',     est:'warn', txt:'En riesgo',  disp:91, sub:'Vibración sobre el límite' },
+  { nom:'Generador G-01',   est:'ok',   txt:'Operativo',  disp:99, sub:'Último preventivo: hace 12 días' },
+  { nom:'Montacargas M-03', est:'warn', txt:'En riesgo',  disp:94, sub:'Inspección de seguridad pendiente' },
+  { nom:'Bomba B-14',       est:'ok',   txt:'Operativo',  disp:98, sub:'Esperando repuesto (sello)' },
+];
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const fmt = (v, dec=0, signed=false) =>
+  v.toLocaleString('es-AR', { minimumFractionDigits:dec, maximumFractionDigits:dec, signDisplay: signed ? 'exceptZero' : 'auto' });
+const pesos = v => '$ ' + v.toLocaleString('es-AR', { maximumFractionDigits:0 });
+const millones = v => '$ ' + (v/1e6).toLocaleString('es-AR', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' M';
+const STATUS_TXT = { ok:'En meta', warn:'Atención', bad:'Crítico' };
+const COLOR = { ok:'var(--ok)', warn:'var(--warn)', bad:'var(--bad)' };
+
+/* Desvío de costo calculado con los costos del año */
+function desvioCosto(d){
+  const real = d.costos.reduce((s,c)=>s+c.real,0), ppto = d.costos.reduce((s,c)=>s+c.ppto,0);
+  return (real/ppto - 1) * 100;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function renderKpis(d){
+  const html = KPI_DEF.map(k => {
+    const x = d.kpi[k.id];
+    const v = k.id === 'costo' ? desvioCosto(d) : x.v;
+    const st = k.st(v);
+    const diff = v - x.prev;
+    const good = k.better === 'up' ? diff >= 0 : diff <= 0;
+    const flat = Math.abs(diff) < 0.05;
+    const arrow = flat ? '■' : diff > 0 ? '▲' : '▼';
+    const cls = flat ? 'flat' : good ? 'good' : 'badd';
+    const pts = x.spark.map(n => n === null ? v : n);
+    return `
+      <div class="kpi ${st}" title="${k.def}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-row">
+          <div class="kpi-val">${fmt(v, k.dec, k.signed)}<small>${k.unit}</small></div>
+          ${spark(pts, COLOR[st])}
+        </div>
+        <div class="kpi-meta">${k.meta}</div>
+        <div class="kpi-foot">
+          <span class="badge ${st}">${STATUS_TXT[st]}</span>
+          <span class="delta ${cls}">${arrow} ${fmt(Math.abs(diff), k.dec)} ${k.dUnit}</span>
+        </div>
+      </div>`;
+  }).join('');
+  $('kpis').innerHTML = html;
+}
+
+function spark(vals, color){
+  const w=54, h=24, min=Math.min(...vals), max=Math.max(...vals), r=(max-min)||1;
+  const p = vals.map((v,i)=>[ (i/(vals.length-1))*(w-4)+2, h-3-((v-min)/r)*(h-6) ]);
+  const last = p[p.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${color}"/></svg>`;
+}
+
+/* Lectura cruzada: reglas simples que explican qué significan los indicadores juntos */
+function renderInsight(d){
+  const k = id => id==='costo' ? desvioCosto(d) : d.kpi[id].v;
+  const out = [];
+  if (k('pm') >= 90 && k('cron') < 85)   out.push(['', 'Preventivo al día pero cronograma bajo: revisar la planificación.']);
+  if (k('plan') < 80 && k('backlog') > 3) out.push(['', 'Poco trabajo planeado con backlog alto: posible falta de personal o de prioridades.']);
+  if (k('mttr') > 4)                      out.push(['', 'MTTR sobre la meta: revisar repuestos y capacitación.']);
+  if (!out.length)                        out.push(['ok', 'Todos los indicadores clave dentro de la meta.']);
+  $('insight').innerHTML = out.slice(0,2).map(([c,t]) => `<span class="chip ${c}">${t}</span>`).join('');
+}
+
+/* ---------- Gráfico de tendencia: barras (MTTR) + línea (disponibilidad) ---------- */
+function renderTrend(d){
+  const box = $('trend'), tip = $('tip');
+  box.querySelectorAll('svg').forEach(s => s.remove());
+  const cs = getComputedStyle(box);
+  const W = Math.floor(box.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  const H = Math.floor(box.clientHeight - parseFloat(cs.paddingTop)  - parseFloat(cs.paddingBottom));
+  if (W < 50 || H < 50) return;
+  const m = { l:34, r:30, t:10, b:22 }, iw = W-m.l-m.r, ih = H-m.t-m.b, band = iw/12;
+  const dMin = 94, dMax = 100, tMax = 8;
+  const yD = v => m.t + ih - ((v-dMin)/(dMax-dMin))*ih;
+  const yT = v => m.t + ih - (v/tMax)*ih;
+  const xc = i => m.l + band*(i+.5);
+  const { disp, mttr } = d.tendencia;
+  let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Disponibilidad y MTTR mensual">`;
+
+  // cuadrícula + ejes (izq: disponibilidad, der: MTTR)
+  for (let i=0;i<=3;i++){
+    const y = m.t + ih*(i/3);
+    s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    s += `<text x="${m.l-6}" y="${y+3}" text-anchor="end">${fmt(dMax-(dMax-dMin)*(i/3),0)}%</text>`;
+    s += `<text x="${W-m.r+6}" y="${y+3}">${fmt(tMax-tMax*(i/3),0)} h</text>`;
+  }
+  // barras MTTR
+  mttr.forEach((v,i) => { if (v==null) return;
+    const bw = band*.5;
+    s += `<rect x="${xc(i)-bw/2}" y="${yT(v)}" width="${bw}" height="${m.t+ih-yT(v)}" rx="4" fill="var(--serie-2)" opacity=".55"/>`;
+  });
+  // meta de disponibilidad
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${yD(98)}" y2="${yD(98)}" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  // línea de disponibilidad
+  const pts = disp.map((v,i)=> v==null ? null : [xc(i), yD(v)]).filter(Boolean);
+  s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--serie-1)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#fff" stroke="var(--serie-1)" stroke-width="2"/>`);
+  // etiquetas de meses + zonas de hover
+  MESES.forEach((n,i) => {
+    s += `<text x="${xc(i)}" y="${H-6}" text-anchor="middle">${n}</text>`;
+    s += `<rect class="hz" data-i="${i}" x="${m.l+band*i}" y="${m.t}" width="${band}" height="${ih}" fill="transparent"/>`;
+  });
+  s += `</svg>`;
+  box.insertAdjacentHTML('afterbegin', s);
+
+  box.querySelectorAll('.hz').forEach(r => {
+    r.addEventListener('mouseenter', () => {
+      const i = +r.dataset.i;
+      if (disp[i]==null) return;
+      tip.innerHTML = `<b>${MESES[i]}</b><br>Disponibilidad: ${fmt(disp[i],1)} %<br>MTTR: ${fmt(mttr[i],1)} h`;
+      tip.style.opacity = 1;
+      const x = Math.min(xc(i)+10, W-tip.offsetWidth-4);
+      tip.style.left = x+'px'; tip.style.top = Math.max(m.t, yD(disp[i])-50)+'px';
+    });
+    r.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  });
+}
+
+/* ---------- Dona: preventivo / predictivo / correctivo ---------- */
+function renderDonut(d){
+  const { preventivo, predictivo, correctivo } = d.mezcla;
+  const planeado = preventivo + predictivo;
+  const R = 46, C = 2*Math.PI*R;
+  const seg = [
+    { n:'Preventivo',           v:preventivo, c:'var(--serie-1)' },
+    { n:'Predictivo / mejoras', v:predictivo, c:'var(--serie-2)' },
+    { n:'Correctivo',           v:correctivo, c:'var(--bad)' },
+  ];
+  let off = 0, arcs = '';
+  seg.forEach(s => {
+    const len = C*s.v/100;
+    arcs += `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${s.c}" stroke-width="15"
+             stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;
+    off += len;
+  });
+  // marca de la meta (80 % planeado)
+  const a = (0.8*360-90)*Math.PI/180, x1=60+(R-11)*Math.cos(a), y1=60+(R-11)*Math.sin(a), x2=60+(R+11)*Math.cos(a), y2=60+(R+11)*Math.sin(a);
+  const st = KPI_DEF[3].st(planeado);
+  $('donut').innerHTML = `
+    <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="${planeado}% de trabajo planeado">
+      <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--accent-soft)" stroke-width="15"/>
+      ${arcs}
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2"/>
+      <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">${planeado}%</text>
+      <text x="60" y="73" text-anchor="middle" font-size="8.5" fill="${COLOR[st]==='var(--warn)'?'var(--warn-tx)':COLOR[st]}" font-weight="600">planeado</text>
+    </svg>
+    <div class="dl">
+      ${seg.map(s => `<div><i style="background:${s.c}"></i>${s.n}<b>${s.v}%</b></div>`).join('')}
+      <div class="note" style="color:var(--ink-soft);font-size:10.5px;margin-top:2px">La marca negra indica la meta de 80 % planeado.</div>
+    </div>`;
+}
+
+/* ---------- Costos por área ---------- */
+function renderCost(d){
+  const max = Math.max(...d.costos.flatMap(c => [c.real, c.ppto]));
+  $('cost').innerHTML = d.costos.map(c => {
+    const dev = (c.real/c.ppto - 1)*100;
+    const st = dev <= 5 ? 'ok' : dev <= 10 ? 'warn' : 'bad';
+    return `<div class="cost-row">
+      <div class="top"><span>${c.area}</span><span>${millones(c.real)} / ${millones(c.ppto)} · <b style="color:var(--${st}-tx)">${fmt(dev,1,true)}%</b></span></div>
+      <div class="track" title="Real ${pesos(c.real)} · Presupuesto ${pesos(c.ppto)}">
+        <div class="bar ${st==='ok'?'':st}" style="width:${c.real/max*100}%"></div>
+        <div class="mark" style="left:${c.ppto/max*100}%"></div>
+      </div></div>`;
+  }).join('') + `<div style="font-size:10.5px;color:var(--ink-soft)">La marca negra indica el presupuesto de cada área.</div>`;
+}
+
+/* ---------- Órdenes de hoy, actividad y activos críticos ---------- */
+function renderOrdenes(){
+  $('ot').innerHTML = ORDENES.map(o => `
+    <tr>
+      <td><span class="code">${o.cod}</span></td>
+      <td>${o.trab}<small>${o.act}</small></td>
+      <td><span class="pri ${o.pri}">${PRI_TXT[o.pri]}</span></td>
+      <td>${o.tec ?? '<span class="unassigned">Sin asignar</span>'}</td>
+      <td>${o.hecha ? '✓ ' : ''}${o.hora}</td>
+    </tr>`).join('');
+  const hechas = ORDENES.filter(o=>o.hecha).length;
+  $('otCount').textContent = ORDENES.length + ' programadas';
+  $('otFoot').innerHTML = `Órdenes terminadas: <b>${hechas}/${ORDENES.length}</b> · Sin asignar: <b>${ORDENES.filter(o=>!o.tec).length}</b>`;
+}
+
+function renderFeed(){
+  $('feed').innerHTML = ACTIVIDAD.map(a => `
+    <li><span class="dot ${a.sev}" aria-hidden="true">${a.ico}</span>
+    <div><p>${a.txt}</p><time>${a.t}</time></div></li>`).join('');
+}
+
+function renderAssets(){
+  const fallas = CRITICOS.filter(a=>a.est==='bad').length;
+  $('assetSub').textContent = fallas + (fallas===1 ? ' con falla' : ' con fallas');
+  $('assets').innerHTML = CRITICOS.map(a => `
+    <div class="asset">
+      <div class="top"><b>${a.nom}</b><span class="badge ${a.est}">${a.txt}</span></div>
+      <div class="track" title="Disponibilidad ${a.disp}%"><div class="bar ${a.est==='ok'?'':a.est}" style="width:${a.disp}%"></div></div>
+      <div class="sub">Disp. ${a.disp}% · ${a.sub}</div>
+    </div>`).join('');
+}
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+function render(){
+  const year = $('gestion').value, d = DATA[year];
+  $('trendSub').textContent = 'Año ' + year;
+  renderKpis(d); renderInsight(d); renderTrend(d); renderDonut(d); renderCost(d);
+}
+
+const hoy = new Date().toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+$('fecha').textContent = 'Planta Central · Ejemplo hipotético · ' + hoy.charAt(0).toUpperCase() + hoy.slice(1);
+
+renderOrdenes(); renderFeed(); renderAssets(); render();
+$('gestion').addEventListener('change', render);
+new ResizeObserver(() => renderTrend(DATA[$('gestion').value])).observe($('trend'));
+</script>
+</body>
+</html>

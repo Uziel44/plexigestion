@@ -1,0 +1,203 @@
+/* ==========================================================================
+   El camino del mantenimiento preventivo — mismo sistema visual que index.
+   styles.css se carga antes: de ahí salen la tipografía, el azul, el
+   encabezado, el logo, los botones, el bloque azul, la portada y el pie.
+   Acá va solo lo propio de esta página.
+   ========================================================================== */
+
+:root {
+  /* Semáforo: significan estado, no son de marca. */
+  --warn: #d4a24c; --warn-tx: #8a6217;
+  --bad: #c8402f;  --bad-bg: #fbe5e1; --bad-tx: #a82f20;
+  --rail: 56px;
+}
+
+body { font-size: 16px; line-height: 1.65; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+p { max-width: 68ch; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+h3 { font-size: 18px; font-weight: 600; margin: 32px 0 8px; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+/* ---------- Círculos del recorrido ---------- */
+.node {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+.node.start { background: #fff; border: 3px solid var(--accent); }
+.node.start svg { width: 56%; height: 56%; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.node.goal::after { content: ""; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
+
+/* ---------- Portada: bloque azul con la hoja de ruta ---------- */
+.route { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 52px; }
+.route li { position: relative; }
+.route li::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: calc(50% + 27px);
+  right: calc(-50% + 27px);
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.35);
+}
+.route li:last-child::before { display: none; }
+.route a { display: block; padding: 0 6px; }
+.route a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.route .node { margin: 0 auto; }
+.route strong { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.35; margin-top: 12px; }
+.route .hint { display: block; font-size: 12.5px; line-height: 1.45; margin-top: 4px; color: rgb(255 255 255 / 0.8); }
+.showcase .node { background: #fff; color: var(--accent); }
+.showcase .node.start { background: transparent; border-color: #fff; }
+.showcase .node.start svg { stroke: #fff; }
+.showcase .node.goal::after { background: var(--accent); }
+
+/* ---------- Muestra del dashboard ---------- */
+.preview { padding-top: 56px; padding-bottom: 56px; text-align: center; }
+.preview .shot {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.preview .shot:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgb(0 0 0 / 0.12); }
+.preview img { width: 100%; height: auto; }
+.preview figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 14px; }
+.preview figcaption a { color: var(--accent); font-weight: 600; }
+
+/* ---------- Quiénes somos: banda gris como la de index ---------- */
+.about { background: var(--bg-alt); padding: 56px 0; text-align: center; }
+.about p { margin: 0 auto; color: var(--ink-soft); }
+.about p + p { margin-top: 10px; }
+
+/* ---------- Recorrido por etapas ---------- */
+.path { position: relative; padding-left: var(--rail); padding-top: 64px; }
+.path::before { content: ""; position: absolute; left: 17px; top: 72px; bottom: 0; width: 3px; background: var(--border); }
+.stage { position: relative; padding-bottom: 64px; }
+.stage > .node { position: absolute; left: calc(var(--rail) * -1); top: -3px; }
+.stage ul { list-style: disc; margin: 8px 0 0 20px; max-width: 66ch; }
+.stage li { margin-bottom: 4px; }
+.stage li::marker { color: var(--accent); }
+.stage .btn { margin-top: 20px; }
+.gate { margin-top: 24px; padding: 14px 18px; background: var(--accent-soft); border-radius: 12px; font-size: 14.5px; max-width: none; }
+.gate b { color: var(--accent); }
+.caption { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+
+/* Orden de trabajo de ejemplo */
+.sheet {
+  max-width: 560px;
+  margin-top: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.06);
+  font-size: 13.5px;
+}
+.sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 3px solid var(--accent); }
+.sheet-h b { font-size: 15px; line-height: 1.35; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; white-space: nowrap; }
+.pill.bad { background: var(--bad-bg); color: var(--bad-tx); }
+.sheet dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 8px 18px; border-top: 1px solid var(--border); }
+.sheet dl > div:first-child { border-top: 0; }
+.sheet dt { color: var(--ink-soft); }
+.sheet dd { font-weight: 500; }
+.sheet dd.blank { font-weight: 400; color: var(--ink-soft); border-bottom: 1px dashed var(--border-soft); }
+
+/* Extracto del dashboard */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.tile {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--c);
+  border-radius: 16px;
+  padding: 12px 14px;
+  line-height: 1.35;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tile:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgb(0 0 0 / 0.08); }
+.tile.warn { --c: var(--warn); }
+.tile.bad { --c: var(--bad); }
+.tile .name { font-size: 12px; color: var(--ink-soft); min-height: 33px; }
+.tile .val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0; }
+.tile .state { font-size: 12px; font-weight: 600; }
+.tile.warn .state { color: var(--warn-tx); }
+.tile.bad .state { color: var(--bad-tx); }
+
+/* ---------- Tablas ---------- */
+.table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.table th, .table td { text-align: left; vertical-align: top; padding: 11px 14px; border-top: 1px solid var(--border); }
+.table thead th { border-top: 0; background: var(--accent-soft); font-weight: 600; }
+.table tbody th { font-weight: 600; }
+.table td.goalval { white-space: nowrap; font-weight: 600; color: var(--accent); }
+
+/* ---------- Objetivo: el mismo azul del cierre de index ---------- */
+.goalbox { background: var(--accent); color: #fff; padding: 72px 0; }
+.goalbox :focus-visible { outline-color: #fff; }
+.goalbox h2 { display: flex; align-items: center; gap: 14px; font-size: clamp(26px, 4.5vw, 36px); font-weight: 700; }
+.goalbox .node { background: #fff; }
+.goalbox .node.goal::after { background: var(--accent); }
+.goalbox p { color: rgb(255 255 255 / 0.88); }
+.goalbox .table { color: var(--ink); border: 0; }
+.goalbox .case { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / 0.25); }
+.goalbox .case p { color: #fff; }
+.goalbox a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Pie ---------- */
+.site-footer { align-items: center; }
+.site-footer p { font-size: 13px; color: var(--ink-faint); }
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 720px) {
+  :root { --rail: 40px; }
+  h2 { font-size: 24px; }
+
+  .route { grid-template-columns: 1fr; text-align: left; margin-top: 36px; }
+  .route li { padding-bottom: 20px; }
+  .route li:last-child { padding-bottom: 0; }
+  .route li::before { top: 38px; bottom: 0; left: 17px; right: auto; width: 3px; height: auto; }
+  .route a { display: grid; grid-template-columns: 38px 1fr; column-gap: 14px; padding: 0; }
+  .route .node { grid-row: span 2; margin: 0; }
+  .route strong { margin-top: 0; }
+
+  .path::before { left: 13px; }
+  .path .node { width: 30px; height: 30px; font-size: 13px; }
+
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Cada fila de una tabla pasa a ser un bloque con su etiqueta. */
+  .table, .table tbody, .table tr, .table th, .table td { display: block; width: 100%; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { padding: 10px 0; border-top: 1px solid var(--border); }
+  .table tbody tr:first-child { border-top: 0; }
+  .table th, .table td { border-top: 0; padding: 2px 14px; }
+  .table td::before { content: attr(data-label) ": "; color: var(--ink-soft); font-weight: 400; }
+  .table td.goalval { white-space: normal; }
+}

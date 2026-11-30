@@ -94,6 +94,17 @@ test('la página carga metricas.js y cada botón de WhatsApp está identificado'
   window.close();
 });
 
+test('mantenimiento: justo antes de los ejemplos hay botones al dashboard y a la explicación', () => {
+  const { window } = page();
+  const section = window.document.querySelector('#mantenimiento');
+  assert.ok(section, 'falta la sección de mantenimiento');
+  assert.equal(section.nextElementSibling, window.document.querySelector('#videos'));
+  const links = [...section.querySelectorAll('a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]);
+  assert.deepEqual(links, [['Ver el dashboard', 'dashboard.html'], ['Saber más', 'mantenimiento.html']]);
+  for (const [, href] of links) assert.ok(fs.existsSync(path.join(ROOT, href)), `no existe ${href}`);
+  window.close();
+});
+
 test('métricas: manda la visita, los clics a WhatsApp y los clics a notas', async () => {
   const p = page();
   p.run('metricas.js');
